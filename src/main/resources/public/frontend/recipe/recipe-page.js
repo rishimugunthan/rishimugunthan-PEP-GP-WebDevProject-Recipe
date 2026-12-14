@@ -17,6 +17,42 @@ window.addEventListener("DOMContentLoaded", () => {
      * - Search input
     */
 
+    const searchInput = document.getElementById("search-input");
+    const searchButton = document.getElementById("search-button");
+    const recipeList = document.getElementById("recipe-list");
+
+    const addRecipeNameInput = document.getElementById("add-recipe-name-input");
+    const addRecipeInstructionsInput = document.getElementById("add-recipe-instructions-input");
+    const addRecipeButton = document.getElementById("add-recipe-submit-input");
+
+    const updateRecipeNameInput = document.getElementById("update-recipe-name-input");
+    const updateRecipeInstructionsInput = document.getElementById("update-recipe-instructions-input");
+    const updateRecipeButton = document.getElementById("update-recipe-submit-input");
+
+    const deleteRecipeNameInput = document.getElementById("delete-recipe-name-input");
+    const deleteRecipeButton = document.getElementById("delete-recipe-submit-input");
+    
+    const adminLink = document.getElementById("admin-link");
+    const logoutButton = document.getElementById("logout-button");
+
+    const token = sessionStorage.getItem("authToken");
+    const isAdmin = sessionStorage.getItem("isAdmin");
+
+    if(token){
+        logoutButton.hidden = false;
+    }
+    if(isAdmin === "true") {
+        adminLink.hidden = false;
+    }
+
+    searchButton.addEventListener("click", searchRecipes);
+    addRecipeButton.addEventListener("click", addRecipe);
+    updateRecipeButton.addEventListener("click", updateRecipe);
+    deleteRecipeButton.addEventListener("click", deleteRecipe);
+    logoutButton.addEventListener("click", processLogout);
+
+    getRecipes();
+    
     /*
      * TODO: Show logout button if auth-token exists in sessionStorage
      */

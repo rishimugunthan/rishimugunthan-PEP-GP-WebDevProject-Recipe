@@ -4,7 +4,17 @@
 */
 const BASE_URL = "http://localhost:8081"; // backend URL
 
+const usernameInput = document.getElementById("login-input");
+const passwordInput = document.getElementById("password-input");
+const loginButton = document.getElementById("login-button");
+const logoutButton = document.getElementById("logout-button");
+
+
+loginButton.addEventListener("click", processLogin);
+
+
 /* 
+
  * TODO: Get references to DOM elements
  * - username input
  * - password input
@@ -44,6 +54,18 @@ async function processLogin() {
     // - Trim input and validate that neither is empty
 
     // TODO: Create a requestBody object with username and password
+    const username = usernameInput.value.trim();
+    const password = passwordInput.value;
+
+    if(!username || !password) {
+        alert("Please enter username and password");
+        return;
+    }
+
+    const requestBody = {
+        username: username,
+        password: password
+    };
 
     const requestOptions = {
         method: "POST",
@@ -53,7 +75,8 @@ async function processLogin() {
         headers: {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Headers": "*"
+            "Access-Control-Allow-Headers": "*",
+            "Accept": "text/plain"
         },
         redirect: "follow",
         referrerPolicy: "no-referrer",
@@ -80,9 +103,33 @@ async function processLogin() {
         // TODO: For any other status code
         // - Alert the user with a generic error like "Unknown issue!"
 
+        const response = await fetch(`${BASE_URL}/login`, requestOptions);
+
+        if(response.status === 200) {
+            const result = await response.text();
+            const loginData = result.trim().split(/\s+/);
+            const token = loginData[0];
+            const isAdmin = loginData[1];
+
+            sessionStorage.setItem("authToken", token);
+            sessionStorage.setItem("isAdmin", isAdmin);
+            alert("Login successful!");
+
+            setTimeout(function() {
+                window.location.href = "../recipe/recipe-page.html";
+            }, 500);
+        } else if (response.status === 401) {
+        alert("Incorrect login!");
+        } else {
+            alert("Unknown issue!");
+        }
+
     } catch (error) {
         // TODO: Handle any network or unexpected errors
         // - Log the error and alert the user
+
+        console.error("Login error:",error);
+        alert("Unable to connect to server");
     }
 }
 

@@ -4,7 +4,21 @@
 
 const BASE_URL = "http://localhost:8081"; // backend URL
 
+const usernameInput = document.getElementById("username-input");
+const emailInput = document.getElementById("email-input");
+const passwordInput = document.getElementById("password-input");
+const repeatPasswordInput = document.getElementById("repeat-password-input");
+const registerButton = document.getElementById("register-button");
+const registerForm = document.getElementById("register-form");
+
+registerForm.addEventListener("submit", function(event){
+    event.preventDefault();
+    processRegistration();
+});
+
+
 /* 
+
  * TODO: Get references to various DOM elements
  * - usernameInput, emailInput, passwordInput, repeatPasswordInput, registerButton
  */
@@ -43,6 +57,26 @@ async function processRegistration() {
 
     // Example placeholder:
     // const registerBody = { username, email, password };
+
+    const username = usernameInput.value.trim();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    const repeatPassword = repeatPasswordInput.value;
+
+    if(!username || !email || !password || !repeatPassword) {
+        alert("Please fill the fields");
+        return;
+    }
+
+    if(password !== repeatPassword) {
+        alert("Passwords do not match");
+        return;
+    }
+    const registerBody = {
+        username: username,
+        email: email,
+        password: password
+    }
 const requestOptions = {
         method: "POST",
         mode: "cors",
@@ -58,4 +92,21 @@ const requestOptions = {
         body: JSON.stringify(registerBody)
     };
     // await fetch(...)
+
+    try{
+        const response = await fetch(`${BASE_URL}/register`, requestOptions);
+
+        if(response.status === 201) {
+            alert("Registration successful!");
+
+            window.location.href = "../login/login-page.html";
+        } else if (response.status === 409) {
+            alert("Username already exists");
+        } else {
+            alert("Registration failed");
+        }
+    } catch(error) {
+        console.error("Registration error:", error);
+        alert("Unable to connect to server");
+    }
 }
