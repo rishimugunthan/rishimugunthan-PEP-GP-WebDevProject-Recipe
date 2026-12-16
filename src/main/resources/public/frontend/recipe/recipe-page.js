@@ -35,8 +35,8 @@ window.addEventListener("DOMContentLoaded", () => {
     const adminLink = document.getElementById("admin-link");
     const logoutButton = document.getElementById("logout-button");
 
-    const token = sessionStorage.getItem("authToken");
-    const isAdmin = sessionStorage.getItem("isAdmin");
+    const token = sessionStorage.getItem("auth-token", token);
+    const isAdmin = sessionStorage.getItem("is-admin", isAdmin);
 
     if(token){
         logoutButton.hidden = false;
