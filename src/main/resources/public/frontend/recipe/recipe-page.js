@@ -84,6 +84,27 @@ window.addEventListener("DOMContentLoaded", () => {
      */
     async function searchRecipes() {
         // Implement search logic here
+        const searchTerm = searchInput.value.trim();
+
+        try {
+            const response = await fetch(
+                `${BASE_URL}/recipe?name=${encodedURIComponent(searchTerm)}`
+            );
+
+            if(response.status === 200) {
+                recipes = await response.json();
+                refreshRecipeList();
+            }else if(response.status === 400) {
+                recipes = [];
+                refreshRecipeList();
+                alert("No recipe found");
+            } else {
+                alert("Unable to search recipes");
+            }
+        } catch(error) {
+            console.log(error);
+            alert("Error while searching recipes");
+        }
     }
 
     /**
@@ -96,6 +117,48 @@ window.addEventListener("DOMContentLoaded", () => {
      */
     async function addRecipe() {
         // Implement add logic here
+        const name = addRecipeNameInput.value.trim();
+        const instructions = addRecipeInstructionsInput.value.trim();
+
+        if(!name || !instructions) {
+            alert("Please fill all fields");
+            return;
+        }
+        const responseBody = {
+            name:name,
+            instructions:instructions
+        };
+
+        const requestOptions = {
+            method: "POST",
+            headers: {
+                "Content-Type": "applicataion/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(requestBody)
+        };
+
+        try {
+            const response = await fetch(
+                `${BASE_URL}/recipe`,
+                requestOptions
+            );
+            if(response.status === 201) {
+                alert("Recipe added successfully!");
+
+                addRecipeNameInput.value = "",
+                addRecipeInstructionsInput.value = "";
+
+                await getRecipes();
+            } else if (response.status === 401) {
+                alert("Please login again");
+            } else{ 
+                alert("Unable to add recipe");
+            }
+        } catch(error) {
+            console.error(error);
+            alert("Error while adding recipe");
+        }
     }
 
     /**
@@ -108,6 +171,59 @@ window.addEventListener("DOMContentLoaded", () => {
      */
     async function updateRecipe() {
         // Implement update logic here
+        const name = updateRecipeNameInput.value.trim();
+        const instructions = updateRecipeInstructionsInput.value.trim();
+
+        if(!name || !instructions) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        try {
+            await getRecipes();
+
+            const recipe = recipe.find(
+                r => r.name.toLowerCase() === name.toLowerCase()
+            );
+
+            if(!recipe) {
+                alert("Recipe not found");
+                return;
+            }
+
+            const requestBody = {
+                ...recipe,
+                instructions: instructions
+            };
+
+            const requestOptions = {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify(requestBody)
+            };
+
+            const response = await fetch(
+                `${BASE_URL}/recipe/${recipe.id}`,
+                requestOptions
+            );
+
+            if(response.status === 200) {
+                alert("Recipe updated successfully!");
+                updateRecipeNameInput.value ="";
+                updateRecipeInstructionsInput.value="";
+                await getRecipes();
+            } else if (response.status === 404) {
+                alert("Recipe not found");
+            } else {
+                alert("Unable to update recipe");
+            }
+        }catch(error) {
+            console.error(error);
+            alert("Error while updating recipe");
+        }
     }
 
     /**
@@ -119,6 +235,47 @@ window.addEventListener("DOMContentLoaded", () => {
      */
     async function deleteRecipe() {
         // Implement delete logic here
+        const name = deleteRecipeNameInput.value.trim();
+        if(!name) {
+            alert("Please enter recipe name");
+            return;
+        }
+
+        try {
+            await getRecipes();
+
+            const recipe = recipes.find(
+                r => r.name.toLowerCase() === name.toLowerCase()
+            );
+
+            if(!recipe) {
+                alert("Recipe not found");
+                return;
+            }
+
+            const response = await fetch(
+                `${BASE_URL}/recipes/${recipe.id}`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
+
+            if(response.status === 200) {
+                alert("Recipe deleted successfully!");
+                deleteRecipeNameInput.value="";
+                await getRecipes();
+            } else if (response.status === 400) {
+                alert("Recipe not found");
+            } else {
+                alert("Unable to delete recipe");
+            }
+        } catch(error) {
+            console.log(error);
+            alert("Error while deleting recipe");
+        }
     }
 
     /**
@@ -129,6 +286,22 @@ window.addEventListener("DOMContentLoaded", () => {
      */
     async function getRecipes() {
         // Implement get logic here
+
+        try {
+            const response = await fetch(`${BASE_URL}/recipes`);
+            if(response.status === 200) {
+                recipes = await response.json();
+            } else if(response.status === 404) {
+                recipes = [];
+            } else {
+                alert("Unable to fetch recipes");
+                return;
+            }
+            refreshRecipeList();
+        } catch(error) {
+            console.error(error);
+            alert("Error while fetching recipes");
+        }
     }
 
     /**
@@ -139,6 +312,21 @@ window.addEventListener("DOMContentLoaded", () => {
      */
     function refreshRecipeList() {
         // Implement refresh logic here
+        recipeList.innerHTML ="";
+
+        recipes.forEach(recipe => {
+            const li = document.createElement("li");
+
+            const recipeName = document.createElement("h3");
+            recipeName.textContent = recipe.name;
+
+            const RecipeInstructions = document.createElement("p");
+            RecipeInstructions.textContent = recipe.instructions;
+
+            li.appendChild(recipeName);
+            li.appendChild(RecipeInstructions);
+            recipeList.appendChild(li);
+        })
     }
 
     /**
@@ -150,6 +338,29 @@ window.addEventListener("DOMContentLoaded", () => {
      */
     async function processLogout() {
         // Implement logout logic here
+        const currentToken = sessionStorage.getItem("authToken");
+        if (!currentToken) {
+            sessionStorage.clear();
+            window.location.href = "../login/login-page.html";
+            return;
+        }
+        try {
+            const response = await fetch(`${BASE_URL}/logout`, {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${currentToken}`
+                }
+            });
+            if (response.status === 200) {
+                alert("Logout successful!");
+                sessionStorage.clear();
+                window.location.href = "../login/login-page.html";
+            } else {
+                alert("Unable to logout");
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Logout error");
+        }
     }
-
 });

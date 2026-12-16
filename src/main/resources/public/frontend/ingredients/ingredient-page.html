@@ -25,6 +25,47 @@
     <!-- - Include an h2 titled "Delete an Ingredient" -->
     <!-- - Include an input field with id "delete-ingredient-name-input" -->
     <!-- - Include a button with id "delete-ingredient-submit-button" -->
+    <header class="page-header">
+        <a id="back-link" href="recipe-page.html">← Back to Recipes</a>
+        <h1>Manage Ingredients</h1>
+    </header>
+
+    <main class="container">
+        <section class="card" aria-labelledby="ingredients-heading">
+            <h2 id="ingredients-heading">Ingredients</h2>
+            <ul id="ingredient-list"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="add-ingredient-heading">
+            <h2 id="add-ingredient-heading">Add an Ingredient</h2>
+            <div class="form-group">
+                <label for="add-ingredient-name-input">Ingredient Name</label>
+                <input
+                    type="text"
+                    id="add-ingredient-name-input"
+                    placeholder="e.g., Olive Oil"
+                />
+                <button type="button" id="add-ingredient-submit-button">
+                    Add Ingredient
+                </button>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="delete-ingredient-heading">
+            <h2 id="delete-ingredient-heading">Delete an Ingredient</h2>
+            <div class="form-group">
+                <label for="delete-ingredient-name-input">Ingredient Name to Delete</label>
+                <input
+                    type="text"
+                    id="delete-ingredient-name-input"
+                    placeholder="e.g., Olive Oil"
+                />
+                <button type="button" id="delete-ingredient-submit-button">
+                    Delete Ingredient
+                </button>
+            </div>
+        </section>
+    </main>
 
     <script src="ingredient-page.js"></script>
 </body>
