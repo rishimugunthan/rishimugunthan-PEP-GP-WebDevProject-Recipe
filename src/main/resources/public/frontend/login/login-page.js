@@ -113,7 +113,7 @@ async function processLogin() {
 
             sessionStorage.setItem("authToken", token);
             sessionStorage.setItem("isAdmin", isAdmin);
-            alert("Login successful!");
+            // alert("Login successful!");
 
             setTimeout(function() {
                 window.location.href = "../recipe/recipe-page.html";
