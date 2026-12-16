@@ -111,8 +111,8 @@ async function processLogin() {
             const token = loginData[0];
             const isAdmin = loginData[1];
 
-            sessionStorage.setItem("auth-token", token);
-            sessionStorage.setItem("is-admin", isAdmin);
+            sessionStorage.setItem("authToken", token);
+            sessionStorage.setItem("isAdmin", isAdmin);
             // alert("Login successful!");
 
             setTimeout(function() {

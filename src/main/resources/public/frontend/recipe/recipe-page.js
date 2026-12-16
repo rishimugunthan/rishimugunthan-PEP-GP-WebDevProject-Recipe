@@ -35,8 +35,8 @@ window.addEventListener("DOMContentLoaded", () => {
     const adminLink = document.getElementById("admin-link");
     const logoutButton = document.getElementById("logout-button");
 
-    const token = sessionStorage.getItem("auth-token", token);
-    const isAdmin = sessionStorage.getItem("is-admin", isAdmin);
+    const token = sessionStorage.getItem("authToken");
+    const isAdmin = sessionStorage.getItem("isAdmin");
 
     if(token){
         logoutButton.hidden = false;
@@ -88,13 +88,13 @@ window.addEventListener("DOMContentLoaded", () => {
 
         try {
             const response = await fetch(
-                `${BASE_URL}/recipe?name=${encodedURIComponent(searchTerm)}`
+                `${BASE_URL}/recipes?name=${encodedURIComponent(searchTerm)}`
             );
 
             if(response.status === 200) {
                 recipes = await response.json();
                 refreshRecipeList();
-            }else if(response.status === 400) {
+            }else if(response.status === 404) {
                 recipes = [];
                 refreshRecipeList();
                 alert("No recipe found");
@@ -132,15 +132,15 @@ window.addEventListener("DOMContentLoaded", () => {
         const requestOptions = {
             method: "POST",
             headers: {
-                "Content-Type": "applicataion/json",
+                "Content-Type": "application/json",
                 "Authorization": `Bearer ${token}`
             },
-            body: JSON.stringify(requestBody)
+            body: JSON.stringify(responseBody)
         };
 
         try {
             const response = await fetch(
-                `${BASE_URL}/recipe`,
+                `${BASE_URL}/recipes`,
                 requestOptions
             );
             if(response.status === 201) {
@@ -182,7 +182,7 @@ window.addEventListener("DOMContentLoaded", () => {
         try {
             await getRecipes();
 
-            const recipe = recipe.find(
+            const recipe = recipes.find(
                 r => r.name.toLowerCase() === name.toLowerCase()
             );
 
@@ -206,7 +206,7 @@ window.addEventListener("DOMContentLoaded", () => {
             };
 
             const response = await fetch(
-                `${BASE_URL}/recipe/${recipe.id}`,
+                `${BASE_URL}/recipes/${recipe.id}`,
                 requestOptions
             );
 
