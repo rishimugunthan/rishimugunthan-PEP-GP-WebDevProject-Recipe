@@ -338,7 +338,7 @@ window.addEventListener("DOMContentLoaded", () => {
      */
     async function processLogout() {
         // Implement logout logic here
-        const currentToken = sessionStorage.getItem("authToken");
+        const currentToken = sessionStorage.getItem("auth-token");
         if (!currentToken) {
             sessionStorage.clear();
             window.location.href = "../login/login-page.html";
