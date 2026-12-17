@@ -15,6 +15,10 @@ const BASE_URL = "http://localhost:8081"; // backend URL
 const addIngredientNameInput = document.getElementById("add-ingredient-name-input");
 const deleteIngredientNameInput = document.getElementById("delete-ingredient-name-input");
 const ingredientListContainer = document.getElementById("ingredient-list");
+const adminLink = document.getElementById("admin-link");
+const logoutButton = document.getElementById("logout-button");
+
+
 /* 
  * TODO: Attach 'onclick' events to:
  * - "add-ingredient-submit-button" → addIngredient()
@@ -34,9 +38,7 @@ function getAuthHeaders(includeJsonContentType = false) {
     }
 
     const token =
-        sessionStorage.getItem("authToken") ||
-        sessionStorage.getItem("token") ||
-        sessionStorage.getItem("jwt");
+        sessionStorage.getItem("auth-token");
 
     if (token) {
         headers["Authorization"] = token.startsWith("Bearer ") ? token : `Bearer ${token}`;
@@ -68,9 +70,30 @@ if (deleteIngredientSubmitButton) {
     deleteIngredientSubmitButton.onclick = deleteIngredient;
 }
 
+if(logoutButton) {
+    logoutButton.onclick = processLogout;
+}
+async function processLogout() {
+    const token = sessionStorage.getItem("auth-token");
+    if (token) {
+        try {
+            await fetch(`${BASE_URL}/logout`, {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+        } catch (error) {
+            console.error("Logout error:", error);
+        }
+    }
+    sessionStorage.clear();
+    window.location.href = "../login/login-page.html";
+}
+
 window.addEventListener("DOMContentLoaded", () => {
     if (adminLink) {
-        const isAdmin = sessionStorage.getItem("isAdmin") === "true";
+        const isAdmin = sessionStorage.getItem("is-admin") === "true";
         adminLink.style.display = isAdmin ? "inline-block" : "none";
     }
     getIngredients();
