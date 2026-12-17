@@ -35,8 +35,8 @@ window.addEventListener("DOMContentLoaded", () => {
     const adminLink = document.getElementById("admin-link");
     const logoutButton = document.getElementById("logout-button");
 
-    const token = sessionStorage.getItem("authToken");
-    const isAdmin = sessionStorage.getItem("isAdmin");
+    const token = sessionStorage.getItem("auth-token");
+    const isAdmin = sessionStorage.getItem("is-admin");
 
     if(token){
         logoutButton.hidden = false;
@@ -88,7 +88,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
         try {
             const response = await fetch(
-                `${BASE_URL}/recipes?name=${encodedURIComponent(searchTerm)}`
+                `${BASE_URL}/recipes?name=${encodeURIComponent(searchTerm)}`
             );
 
             if(response.status === 200) {
@@ -144,7 +144,7 @@ window.addEventListener("DOMContentLoaded", () => {
                 requestOptions
             );
             if(response.status === 201) {
-                alert("Recipe added successfully!");
+                // alert("Recipe added successfully!");
 
                 addRecipeNameInput.value = "",
                 addRecipeInstructionsInput.value = "";
@@ -264,7 +264,7 @@ window.addEventListener("DOMContentLoaded", () => {
             );
 
             if(response.status === 200) {
-                alert("Recipe deleted successfully!");
+                // alert("Recipe deleted successfully!");
                 deleteRecipeNameInput.value="";
                 await getRecipes();
             } else if (response.status === 400) {
@@ -352,7 +352,7 @@ window.addEventListener("DOMContentLoaded", () => {
                 }
             });
             if (response.status === 200) {
-                alert("Logout successful!");
+                // alert("Logout successful!");
                 sessionStorage.clear();
                 window.location.href = "../login/login-page.html";
             } else {

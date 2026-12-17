@@ -74,8 +74,6 @@ async function processLogin() {
         credentials: "same-origin",
         headers: {
             "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Headers": "*",
             "Accept": "text/plain"
         },
         redirect: "follow",
@@ -111,8 +109,8 @@ async function processLogin() {
             const token = loginData[0];
             const isAdmin = loginData[1];
 
-            sessionStorage.setItem("authToken", token);
-            sessionStorage.setItem("isAdmin", isAdmin);
+            sessionStorage.setItem("auth-token", token);
+            sessionStorage.setItem("is-admin", isAdmin);
             // alert("Login successful!");
 
             setTimeout(function() {
